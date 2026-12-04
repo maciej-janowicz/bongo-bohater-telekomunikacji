@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10261c">
+<title>Bongo, bohater telekomunikacji – gra dydaktyczna (AST)</title>
+<style>
+:root{--tlo:#10261c;--karta:#fbf6e9;--tusz:#1f2d24;--szary:#5d6b61;--banan:#ffcf3f;--lisc:#2f7d4a;--lawa:#b3361f;--linia:#e2d8bd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(circle at 20% 0,#1f4a33,var(--tlo) 60%) fixed,var(--tlo);color:var(--tusz);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.ramka{max-width:560px;margin:0 auto;padding:10px 12px calc(32px + env(safe-area-inset-bottom))}
+header{color:#f4efdc;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem}
+header b{color:var(--banan)}
+.pasek{height:8px;background:#ffffff22;border-radius:4px;margin:8px 0;overflow:hidden}
+.pasek div{height:100%;background:var(--banan);width:0;transition:width .4s}
+.karta{background:var(--karta);border-radius:18px;padding:18px 16px;box-shadow:0 10px 30px #0006;margin-bottom:12px}
+h1{font-size:1.5rem;line-height:1.2;margin:.2em 0 .5em;text-align:center}
+h2{font-size:1.2rem;line-height:1.25;margin:.1em 0 .6em}
+p{margin:0 0 .75em}
+.nad{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--szary);margin-bottom:6px}
+.scena{display:block;width:100%;max-width:340px;margin:0 auto 10px;border-radius:14px}
+.opowiesc{font-family:Georgia,"Times New Roman",serif;font-size:1.04rem}
+button{font:inherit;color:var(--tusz);cursor:pointer;border-radius:12px;border:2px solid var(--linia);background:#fff;padding:11px 13px;min-height:46px}
+button:focus-visible,input:focus-visible{outline:3px solid #2a6fdb;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.glowny{width:100%;background:var(--banan);border-color:#d9a900;font-weight:800;margin-top:8px}
+.maly{font-size:.82rem;min-height:36px;padding:6px 10px}
+.opcje{display:grid;gap:8px;margin-top:10px}
+.opcja{text-align:left;width:100%}
+.opcja[aria-pressed="true"]{border-color:var(--lisc);background:#e4f3e6;box-shadow:inset 4px 0 0 var(--lisc)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+pre{background:#22352a;color:#e9f5e6;border-radius:10px;padding:10px;font-size:.8rem;white-space:pre-wrap;word-break:break-word}
+.kolejka{list-style:none;padding:0;margin:10px 0 0;counter-reset:n;display:grid;gap:6px}
+.kolejka li{counter-increment:n;border:2px dashed var(--linia);border-radius:12px;padding:8px 10px;min-height:42px;font-size:.93rem}
+.kolejka li::before{content:counter(n) ". ";font-weight:800;color:var(--lisc)}
+.kolejka li.pelne{border-style:solid;border-color:var(--lisc);background:#eef7ef}
+.rzecz{border:2px solid var(--linia);border-radius:12px;padding:9px;background:#fff}
+.kosze{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.kosze button{flex:1 1 90px;font-size:.84rem;min-height:40px;padding:6px}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--linia);background:#fff;color:var(--tusz)}
+label{display:block;font-weight:700;margin:10px 0 4px}
+.werdykt{border-radius:12px;padding:12px;margin-top:12px;border-left:6px solid var(--lisc);background:#e4f3e6}
+.werdykt.zle{border-color:var(--lawa);background:#fbe6e1}
+.werdykt p:last-child{margin:0}
+.uwaga{font-size:.84rem;color:var(--szary)}
+.tekstowy{background:none;border:0;color:#cfe3d4;text-decoration:underline;font-size:.8rem;display:block;margin:6px auto}
+/* certyfikat */
+.cert{background:linear-gradient(160deg,#fffdf4,#f6ead0);border:7px double #a8791b;border-radius:12px;padding:12px 12px 10px;text-align:center;font-family:Georgia,"Times New Roman",serif;box-shadow:0 10px 30px #0007}
+.cert .gora{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:#7a5a14}
+.cert h1{font-size:1.38rem;margin:2px 0 4px;color:#6d1f12}
+.cert svg{width:112px;height:112px;display:block;margin:0 auto}
+.cert .imie{font-size:1.35rem;font-weight:700;border-bottom:2px solid #a8791b;margin:2px 10px 6px;overflow-wrap:anywhere}
+.cert p{margin:0 0 5px;font-size:.88rem;line-height:1.35}
+.cert .ranga{font-weight:700;color:var(--lisc);font-size:1rem}
+.cert .dane{font:.74rem/1.45 system-ui,sans-serif;color:#4a4535}
+.podpis{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px;gap:6px}
+.podpis .kto{font:italic 1.5rem "Snell Roundhand","Segoe Script","Comic Sans MS",cursive;color:#2a2018;border-bottom:1px solid #2a2018;padding:0 8px}
+.podpis small{display:block;font-size:.68rem;font-family:system-ui,sans-serif}
+.pieczec{width:64px!important;height:64px!important;margin:0!important;transform:rotate(-12deg)}
+.prosba{color:#fff;text-align:center;font-weight:700;margin:10px 0 4px;font-size:.92rem}
+@media (prefers-reduced-motion:reduce){.pasek div{transition:none}}
+</style>
+</head>
+<body>
+<div class="ramka">
+  <header id="naglowek"><span><b>Bongo</b>, bohater telekomunikacji</span><span id="stan" aria-live="polite"></span></header>
+  <div class="pasek" id="pasek"><div id="postep"></div></div>
+  <main id="ekran"></main>
+</div>
+<noscript><p style="color:#fff;text-align:center">Gra wymaga włączonej obsługi JavaScript.</p></noscript>
+
+<script>
+"use strict";
+/* ================== RYSUNKI (własne) ================== */
+function bongo(mina){
+  const usta = mina==="zdziwiony" ? '<ellipse cx="60" cy="86" rx="8" ry="9" fill="#3a1d16"/>'
+    : mina==="smutny" ? '<path d="M46 91 Q60 80 74 91" stroke="#2b1a12" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    : '<path d="M42 81 Q60 100 78 81 Q60 87 42 81Z" fill="#3a1d16"/><path d="M49 83 h22" stroke="#fff" stroke-width="3"/>';
+  return '<circle cx="20" cy="52" r="12" fill="#4a4644"/><circle cx="100" cy="52" r="12" fill="#4a4644"/>'
+    +'<circle cx="20" cy="52" r="6" fill="#9b8478"/><circle cx="100" cy="52" r="6" fill="#9b8478"/>'
+    +'<path d="M60 6 C28 6 20 30 20 55 C18 90 34 112 60 112 C86 112 102 90 100 55 C100 30 92 6 60 6Z" fill="#4a4644"/>'
+    +'<path d="M60 34 C48 20 28 30 32 50 C34 58 30 62 30 72 C30 94 44 104 60 104 C76 104 90 94 90 72 C90 62 86 58 88 50 C92 30 72 20 60 34Z" fill="#b09585"/>'
+    +'<circle cx="46" cy="49" r="8" fill="#fff"/><circle cx="74" cy="49" r="8" fill="#fff"/>'
+    +'<circle cx="48" cy="50" r="4" fill="#1d1410"/><circle cx="72" cy="50" r="4" fill="#1d1410"/>'
+    +'<path d="M33 38 Q46 30 57 40 M63 40 Q74 30 87 38" stroke="#2f2b29" stroke-width="5" fill="none" stroke-linecap="round"/>'
+    +'<ellipse cx="53" cy="68" rx="4" ry="3" fill="#4a2f25"/><ellipse cx="67" cy="68" rx="4" ry="3" fill="#4a2f25"/>' + usta;
+}
+function obcy(x,y,s,wodz){
+  return `<g transform="translate(${x} ${y}) scale(${s})">`
+   +'<path d="M-18 -26 Q-30 -46 -36 -38 M18 -26 Q30 -46 36 -38" stroke="#8a5fc0" stroke-width="4" fill="none"/>'
+   +'<circle cx="-36" cy="-38" r="5" fill="#ffcf3f"/><circle cx="36" cy="-38" r="5" fill="#ffcf3f"/>'
+   +'<path d="M-30 34 Q-40 -30 0 -32 Q40 -30 30 34 L18 26 L9 36 L0 26 L-9 36 L-18 26Z" fill="#8a5fc0"/>'
+   +'<circle cx="-13" cy="-10" r="7" fill="#fff"/><circle cx="13" cy="-10" r="7" fill="#fff"/><circle cx="0" cy="-21" r="6" fill="#fff"/>'
+   +'<circle cx="-12" cy="-9" r="3"/><circle cx="12" cy="-9" r="3"/><circle cx="0" cy="-20" r="2.5"/>'
+   +'<path d="M-17 7 L-11 15 L-5 7 L0 15 L5 7 L11 15 L17 7" stroke="#fff" stroke-width="3" fill="none"/>'
+   +(wodz?'<path d="M-24 -22 L-6 -2" stroke="#ff7a59" stroke-width="3"/><path d="M-20 -13 l7 -5 M-15 -7 l7 -5" stroke="#ff7a59" stroke-width="2"/>':'')
+   +'</g>';
+}
+function koza(x,y,s,dzwoni){
+  return `<g transform="translate(${x} ${y}) scale(${s})">`
+   +'<rect x="-26" y="18" width="7" height="22" fill="#8d8378"/><rect x="14" y="18" width="7" height="22" fill="#8d8378"/>'
+   +'<ellipse cx="0" cy="8" rx="36" ry="22" fill="#f1ece1"/><circle cx="34" cy="-14" r="17" fill="#f1ece1"/>'
+   +'<path d="M28 -28 Q18 -48 8 -42 M40 -28 Q42 -50 54 -46" stroke="#a8895a" stroke-width="5" fill="none" stroke-linecap="round"/>'
+   +'<circle cx="30" cy="-18" r="4" fill="#fff" stroke="#222"/><circle cx="43" cy="-18" r="4" fill="#fff" stroke="#222"/><rect x="28" y="-19" width="5" height="2"/><rect x="41" y="-19" width="5" height="2"/>'
+   +'<ellipse cx="41" cy="-6" rx="9" ry="6" fill="#e8b9ad"/><path d="M36 2 l4 16 l5 -15Z" fill="#cfc6b5"/>'
+   +(dzwoni?'<text x="-14" y="16" font-size="22">📱</text><text x="-34" y="-20" font-size="15">♪ drrr ♫</text>':'')+'</g>';
+}
+function maszt(x,y){return `<g transform="translate(${x} ${y})" stroke="#59656d" stroke-width="3" fill="none"><path d="M0 90 L16 0 L32 90 M5 62 H27 M9 40 H23 M5 62 L23 40 M27 62 L9 40"/><circle cx="16" cy="0" r="5" fill="#b3361f" stroke="none"/><path d="M3 -8 Q-5 0 3 8 M29 -8 Q37 0 29 8 M-5 -13 Q-17 0 -5 13 M37 -13 Q49 0 37 13"/></g>`;}
+function scena(co){
+  let s='<svg class="scena" viewBox="0 0 340 170" role="img" aria-label="Ilustracja: goryl Bongo i koza Genowefa">'
+   +'<rect width="340" height="170" fill="#bfe3c0"/><circle cx="305" cy="26" r="16" fill="#ffe27a"/>'
+   +'<path d="M0 60 Q40 20 80 62 Q130 18 180 60 Q240 22 290 62 Q320 40 340 55 V170 H0Z" fill="#4f9461"/>'
+   +'<rect y="140" width="340" height="30" fill="#7a5b36"/>';
+  const b=(x,m)=>`<g transform="translate(${x} 34) scale(.98)">${bongo(m)}</g>`;
+  if(co==="start") s+=b(20,"zdziwiony")+koza(205,105,1,true)+maszt(285,50);
+  if(co==="komorki") s+=maszt(30,50)+maszt(150,50)+maszt(275,50)+koza(95,115,.75,true)+b(185,"zdziwiony");
+  if(co==="radio") s+=b(15,"smutny")+maszt(285,50)+'<rect x="155" y="55" width="40" height="85" fill="#b5835a"/><path d="M280 55 L200 40 L125 80" stroke="#fff" stroke-width="3" stroke-dasharray="6 5" fill="none"/>';
+  if(co==="gsm") s+=b(10,"wesoly")+koza(190,108,.9,true)+'<text x="262" y="110" font-size="46">🗄️</text><text x="240" y="52" font-size="30">🪪</text>';
+  if(co==="tajne") s+=b(30,"zdziwiony")+obcy(235,100,1.2,true)+'<text x="210" y="106" font-size="30">🥸</text>'+maszt(295,50);
+  if(co==="pogon") s+=b(15,"zdziwiony")+koza(220,102,1,true)+'<path d="M135 120 h40 M130 100 h35 M140 138 h30" stroke="#fff" stroke-width="3"/>'+maszt(295,50);
+  if(co==="pakiety") s+=b(30,"wesoly")+'<text x="165" y="70" font-size="28">📦</text><text x="215" y="105" font-size="28">📦</text><text x="262" y="70" font-size="28">📦</text>'+obcy(290,115,.7);
+  if(co==="lte") s+=maszt(15,50)+b(60,"wesoly")+koza(220,108,.9,true)+'<text x="262" y="55" font-size="32">🚀</text>';
+  if(co==="uczta") s+=b(70,"wesoly")+koza(230,105,1,false)+'<text x="165" y="135" font-size="30">📱</text><text x="35" y="136" font-size="34">🍌</text>';
+  return s+'</svg>';
+}
+
+/* ================== TREŚĆ ==================
+   t: w = jedna odpowiedź (pierwsza poprawna), m = kilka, k = kolejność,
+      s = segregowanie, n = wpisanie wersji, r = wskazanie wiersza */
+const ROZDZIALY = [
+{tytul:"Koza, która dzwoni", temat:"Komórki i częstotliwości", obraz:"komorki",
+ opowiesc:["Bongo, słynny pogromca Obcych i posiadacz jednego tostera, dostał od dżungli pierwszy telefon. Położył go na pieńku, żeby się nacieszyć. Koza Genowefa też się nacieszyła. W całości.",
+  "Od tej chwili koza dzwoni. Dzwoni i ucieka. „Spokojnie” – powiedział Bongo i włożył na głowę wiadro, bo słyszał, że hełm pomaga w telekomunikacji. – „Wystarczy jeden OGROMNY maszt!”"],
+ zadania:[
+ {t:"w",p:"Dlaczego jeden ogromny maszt na całą dżunglę to kiepski pomysł?",
+  o:["Zabraknie kanałów: tych samych częstotliwości nie da się wtedy użyć wiele razy.","Koza boi się wysokich rzeczy.","Fale z dużego masztu są za grube dla telefonu.","Prawo dżungli pozwala tylko na maszty do kolan."],
+  h:"Czego brakuje, gdy wszyscy chcą rozmawiać naraz: zasięgu czy kanałów?",w:"Wiele słabych stacji pozwala powtarzać częstotliwości w odległych komórkach i obsłużyć więcej rozmów."},
+ {t:"w",p:"Bongo ma 84 kanały i wiązkę N = 7 komórek. Ile kanałów dostaje jedna komórka?",
+  o:["12","7","84","588"],h:"Cały zasób dzielimy między komórki wiązki.",w:"84 / 7 = 12. Reszta czeka w sąsiednich komórkach."},
+ {t:"w",p:"Bongo zmienia wiązkę z 7 na 3. Co się stanie?",
+  o:["Każda komórka dostanie więcej kanałów, ale zakłócenia będą silniejsze.","Będzie mniej kanałów i mniej zakłóceń.","Nic, to tylko inna liczba.","Genowefa rozmnoży się trzykrotnie."],
+  h:"Mniejsza wiązka: komórki z tą samą częstotliwością stoją bliżej siebie.",w:"Więcej pojemności, za to gorszy stosunek sygnału do zakłóceń."},
+ {t:"m",p:"Przy wodopoju tłok: wszyscy dzwonią. Co zwiększy pojemność? Proszę zaznaczyć WSZYSTKIE właściwe.",
+  o:["podział komórki na mniejsze","trzy anteny sektorowe na maszcie","zdobycie dodatkowego pasma"],
+  z:["głośniejsze krzyczenie do telefonu","pomalowanie masztu na bananowo"],
+  h:"Liczą się komórki, anteny i widmo.",w:"Zagęszczanie, sektoryzacja i nowe widmo. Kolor masztu cieszy tylko Bongo."}
+]},
+{tytul:"Zanik za baobabem", temat:"Kłopoty łącza radiowego", obraz:"radio",
+ opowiesc:["Bongo zadzwonił do kozy. Z brzucha Genowefy rozległo się: „Beee… trz… sz… eee”.",
+  "Koza stała za baobabem, fale odbijały się od skał, a jedna z nich, jak twierdzi Bongo, wróciła dopiero po obiedzie."],
+ zadania:[
+ {t:"s",p:"Co psuje sygnał? Proszę przypisać każdą przygodę do zjawiska.",
+  kosze:["tłumienie drogi","cieniowanie","wielodrogowość"],
+  r:[["Koza odbiegła bardzo daleko po otwartej łące",0],["Koza schowała się za baobabem",1],["Fala dociera wprost i jeszcze odbita od skały",2]],
+  h:"Odległość, przeszkoda albo wiele dróg naraz.",w:"Daleko: tłumienie. Za przeszkodą: cień. Wiele kopii: wielodrogowość."},
+ {t:"w",p:"Goryl stoi tuż przy maszcie i wrzeszczy, zagłuszając kozę z drugiego końca komórki. Lekarstwo?",
+  o:["Sterowanie mocą: stacja każe bliskim nadawać ciszej.","Wszyscy mają krzyczeć jeszcze głośniej.","Przenieść maszt do brzucha kozy.","Zakazać gorylom stania."],
+  h:"To problem bliski–daleki.",w:"Każdy nadaje z mocą wystarczającą i ani bananem więcej."},
+ {t:"w",p:"Telefon w kozie jest daleko od masztu. Po co każe mu się nadawać wcześniej (wyprzedzenie czasowe)?",
+  o:["Żeby sygnał dotarł dokładnie we właściwą szczelinę czasową.","Żeby koza zdążyła na autobus.","Żeby oszczędzić na rachunku.","Żeby fala biegła szybciej niż światło."],
+  h:"Fale potrzebują czasu, około 3,3 µs na kilometr.",w:"Spóźniony impuls wszedłby w cudzą szczelinę."},
+ {t:"s",p:"Który dupleks? Proszę rozdzielić.",
+  kosze:["częstotliwościowy","czasowy"],
+  r:[["Bongo mówi na jednej częstotliwości, słucha na drugiej",0],["Jedno pasmo: raz mówi koza, raz maszt, na zmianę",1],["Dwa osobne pasma, oba kierunki jednocześnie",0]],
+  h:"Co rozdziela kierunki: częstotliwość czy czas?",w:"FDD dzieli częstotliwości, TDD dzieli czas."}
+]},
+{tytul:"Rejestr kóz i goryli", temat:"GSM: radio i architektura", obraz:"gsm",
+ opowiesc:["Bongo postanawia zbudować porządną sieć GSM. Z bambusa. Na centralę wyznaczył papugę, a na rejestr abonentów starą szafę.",
+  "Szafa przyjęła nominację z godnością i natychmiast zgubiła kartę Genowefy."],
+ zadania:[
+ {t:"w",p:"Na jednej nośnej GSM (200 kHz) jest ile szczelin czasowych w ramce?",
+  o:["8","3","124","tyle, ile bananów"],h:"Tyle, ile nóg ma pająk.",w:"Osiem szczelin po około 577 µs."},
+ {t:"s",p:"Kto to robi? Proszę przydzielić etaty.",
+  kosze:["BTS","BSC","HLR"],
+  r:[["ma anteny i rozmawia z telefonem przez radio",0],["zarządza wieloma stacjami i większością przełączeń",1],["na stałe pamięta dane abonenta i gdzie go szukać",2]],
+  h:"Stacja, sterownik, rejestr macierzysty.",w:"BTS nadaje, BSC rządzi stacjami, HLR pamięta."},
+ {t:"s",p:"Numerki! Co jest czym?",
+  kosze:["IMSI","MSISDN","IMEI"],
+  r:[["numer, który Bongo dyktuje koleżankom",1],["stała tożsamość abonenta na karcie SIM",0],["numer samego aparatu, nawet po zmianie karty",2]],
+  h:"I jak identyfikator abonenta, E jak equipment (sprzęt).",w:"MSISDN dla ludzi, IMSI dla sieci, IMEI dla sprzętu."},
+ {t:"w",p:"Głos po zakodowaniu mowy to 260 bitów co 20 ms. Ile to kbit/s?",
+  o:["13","64","5,2","260"],h:"260 podzielić przez 20 daje bity na milisekundę.",w:"13 kbit/s, czyli prawie pięć razy mniej niż 64 kbit/s w telefonii przewodowej."},
+ {t:"w",p:"Po co SMS-owi centrum wiadomości (SMSC)?",
+  o:["Przechowuje wiadomość i dostarcza ją, gdy odbiorca jest osiągalny.","Poprawia kozie ortografię.","Zamienia SMS w rozmowę.","Liczy banany w wiadomości."],
+  h:"Koza bywa poza zasięgiem.",w:"Zapamiętaj i prześlij dalej."}
+]},
+{tytul:"Fałszywa wieża", temat:"Bezpieczeństwo", obraz:"tajne",
+ opowiesc:["Wrócił wódz Obcych, wciąż lekko kaszlący po toście. Przebrał się za maszt: sztuczne wąsy i antena z wieszaka.",
+  "„Dzień dobry, jestem twoją siecią” – zachrypiał. – „Podaj mi swój numer IMSI i imię ulubionej kozy”."],
+ zadania:[
+ {t:"w",p:"Dlaczego telefon GSM może dać się nabrać na fałszywy maszt?",
+  o:["Bo sieć sprawdza telefon, ale telefon nie sprawdza sieci.","Bo telefony są z natury uprzejme.","Bo klucz Ki lata w powietrzu co sekundę.","Bo wąsy są bardzo przekonujące."],
+  h:"W którą stronę działa uwierzytelnianie?",w:"Uwierzytelnianie w GSM jest jednostronne. UMTS i LTE dodały wzajemne."},
+ {t:"k",p:"Proszę ułożyć uwierzytelnienie w GSM.",
+  o:["sieć wysyła losową liczbę RAND","karta SIM liczy odpowiedź ze swoim tajnym kluczem","telefon odsyła SRES","sieć porównuje SRES z oczekiwaną wartością"],
+  h:"Najpierw wyzwanie, potem odpowiedź.",w:"Wyzwanie, obliczenie, odpowiedź, porównanie. Klucz nie opuszcza karty."},
+ {t:"m",p:"Co NIGDY nie powinno lecieć przez radio podczas uwierzytelniania? Proszę zaznaczyć WSZYSTKIE.",
+  o:["tajny klucz Ki","klucz szyfrujący Kc"],z:["liczba RAND","odpowiedź SRES"],
+  h:"Klucze się liczy po obu stronach.",w:"Ki i Kc nie są przesyłane przez radio. RAND i SRES tak."},
+ {t:"w",p:"Po co sieć nadaje Genowefie tymczasowy pseudonim TMSI?",
+  o:["Żeby trudniej było ją śledzić po stałej tożsamości.","Żeby miała pseudonim sceniczny.","Żeby rachunek płacił ktoś inny.","Żeby szybciej biegała."],
+  h:"Co by było, gdyby stale wołała w eter swój IMSI?",w:"Pseudonim ukrywa IMSI i bywa zmieniany."}
+]},
+{tytul:"Pościg przez komórki", temat:"Przywoływanie i przełączanie", obraz:"pogon",
+ opowiesc:["Genowefa ruszyła galopem. Bongo ruszył za nią, potykając się o każdą granicę komórki, choć granic nie widać.",
+  "„Gdzie ona jest?!” – spytał szafę. Szafa, czyli HLR, odparła, że wie, kto wie."],
+ zadania:[
+ {t:"k",p:"Ktoś dzwoni do kozy. Proszę ułożyć drogę wywołania.",
+  o:["centrala bramowa odbiera wywołanie","centrala bramowa pyta HLR","VLR przydziela chwilowy numer MSRN","właściwa centrala przywołuje telefon","koza odpowiada i dzwonek brzęczy w brzuchu"],
+  h:"Od bramy, przez rejestry, do przywołania.",w:"Brama → HLR → VLR (MSRN) → przywołanie → dzwonek."},
+ {t:"w",p:"Kiedy bezczynny telefon w kozie sam melduje nowe położenie?",
+  o:["Gdy wejdzie do nowego obszaru przywołań (i okresowo).","Przy każdym kroku kozy.","Nigdy, to byłoby niegrzeczne.","Tylko w poniedziałki."],
+  h:"Kompromis między meldowaniem a szukaniem po całym kraju.",w:"Aktualizacja położenia: przy zmianie obszaru i co pewien czas."},
+ {t:"w",p:"Bongo chce zrobić z całej dżungli jeden obszar przywołań. Skutek?",
+  o:["Mało meldunków, ale każde przywołanie huczy we wszystkich komórkach.","Dużo meldunków i brak przywołań.","Koza przestanie uciekać.","Rozmowy staną się darmowe."],
+  h:"Duży obszar oszczędza jedno, a marnuje drugie.",w:"Duży obszar: mało aktualizacji, dużo przywoływania."},
+ {t:"w",p:"Koza stoi na granicy komórek i telefon przeskakuje w tę i z powrotem 40 razy na minutę. Co pomoże?",
+  o:["Histereza: nowa stacja musi być lepsza o wyraźny margines.","Przełączać jeszcze chętniej.","Wyłączyć obie stacje.","Przywiązać kozę do granicy."],
+  h:"To efekt ping-ponga.",w:"Margines i uśrednianie pomiarów uspokajają przełączanie."},
+ {t:"w",p:"Przełączenie twarde w GSM oznacza, że telefon…",
+  o:["porzuca stary kanał, zanim zacznie używać nowego.","rozmawia naraz z dwiema stacjami.","twardnieje.","kończy rozmowę i dzwoni ponownie."],
+  h:"Najpierw puść, potem chwyć. Jak liana dla odważnych.",w:"Najpierw zerwanie, potem nowe połączenie. Miękkie przełączanie to UMTS."}
+]},
+{tytul:"Banany w pakietach", temat:"GPRS, EDGE, UMTS", obraz:"pakiety",
+ opowiesc:["Genowefa odkryła w telefonie internet i zaczęła oglądać filmy o kapuście.",
+  "Bongo dostał rachunek za cały czas połączenia, choć koza przez większość czasu tylko się gapiła na jedną miniaturkę."],
+ zadania:[
+ {t:"w",p:"Dlaczego GPRS lepiej niż zwykłe połączenie nadaje się do przeglądania stron?",
+  o:["Szczeliny są dzielone i zajmowane tylko wtedy, gdy są dane.","Rezerwuje kozie cały maszt.","Wysyła strony pocztą.","Działa tylko, gdy nikt nie patrzy."],
+  h:"Ruch internetowy jest porywisty.",w:"Komutacja pakietów nie marnuje zasobów w czasie ciszy."},
+ {t:"w",p:"Który węzeł GPRS jest bramą do Internetu?",
+  o:["GGSN","SGSN","BTS","AuC"],h:"G jak gateway, czyli brama.",w:"GGSN to styk z siecią zewnętrzną; SGSN obsługuje telefon po drodze."},
+ {t:"w",p:"EDGE przenosi 3 bity na symbol zamiast 1. Jaka to modulacja?",
+  o:["8-PSK","GMSK","morska","bananowa"],h:"2 do potęgi 3 stanów fazy.",w:"8-PSK: około trzy razy więcej bitów, jeśli sygnał jest dobry."},
+ {t:"m",p:"Co jest prawdą o UMTS (WCDMA)? Proszę zaznaczyć WSZYSTKIE.",
+  o:["użytkownicy nadają jednocześnie i różnią się kodami","sąsiednie komórki mogą używać tej samej częstotliwości","telefon może mieć miękkie przełączanie"],
+  z:["każdy dostaje własną szczelinę 577 µs i nośną 200 kHz","moc nadawania nie ma znaczenia"],
+  h:"Wielu rozmówców w jednej sali, każdy w innym języku.",w:"Kody, wiązka N = 1, miękkie przełączanie i bardzo pilne sterowanie mocą."}
+]},
+{tytul:"Płasko jak placek", temat:"LTE i EPC", obraz:"lte",
+ opowiesc:["Bongo unowocześnia sieć. Wyrzucił bambusowy sterownik stacji, a papugę-centralę wysłał na emeryturę.",
+  "„Teraz wszystko jest pakietem” – ogłosił, po czym zapakował banana w paczkę i próbował go przesłać przez telefon."],
+ zadania:[
+ {t:"w",p:"Po co LTE dzieli szybki strumień na setki wolnych podnośnych (OFDM)?",
+  o:["Długie symbole lepiej znoszą echa.","Żeby było więcej do liczenia dla goryli.","Żeby każda koza miała własny maszt.","Bo fale lubią tłum."],
+  h:"Co szkodzi bardzo krótkim symbolom?",w:"Wolne symbole z prefiksem cyklicznym są odporne na wielodrogowość."},
+ {t:"w",p:"Kanał LTE 20 MHz ma ile bloków zasobów?",
+  o:["100","20","1200","8"],h:"Blok ma 180 kHz, a po bokach zostaje margines.",w:"100 bloków po 12 podnośnych."},
+ {t:"s",p:"Nowe etaty w rdzeniu. Kto co robi?",
+  kosze:["MME","S-GW","P-GW"],
+  r:[["tylko sterowanie: uwierzytelnienie i ruchomość",0],["lokalna kotwica danych przy zmianie stacji",1],["adres IP i brama do Internetu",2]],
+  h:"M jak mobility, S jak serving, P jak packet data network.",w:"MME steruje, S-GW kotwiczy, P-GW wypuszcza w świat."},
+ {t:"w",p:"Który klocek zniknął z radiowej części sieci w LTE?",
+  o:["Sterownik stacji bazowych: jego zadania przejął eNodeB.","Antena.","Telefon.","Koza."],
+  h:"Płaska architektura.",w:"eNodeB sam przydziela zasoby i decyduje o przełączeniach."},
+ {t:"k",p:"Proszę ułożyć dołączanie telefonu do LTE.",
+  o:["znalezienie komórki i dostęp przypadkowy","uwierzytelnienie wzajemne","zestawienie domyślnego nośnika i adres IP","koza ogląda film o kapuście"],
+  h:"Najpierw radio, potem zaufanie, potem dane.",w:"Radio → uwierzytelnienie → nośnik i adres → kapusta."},
+ {t:"w",p:"Jak w LTE przesyła się rozmowę głosową bez uciekania do 2G?",
+  o:["VoLTE: głos w pakietach, obsługiwany przez IMS, na nośniku z priorytetem.","Gołębiem.","Przez wolny kanał rozmówny TCH w eNodeB.","Nie da się, w LTE wolno tylko pisać."],
+  h:"LTE nie ma komutacji kanałów.",w:"Głos przez LTE. Powrót do starszej sieci to CSFB."}
+]}
+];
+
+/* ================== SILNIK ================== */
+const BANANY=4, KLUCZ="bongo-ast-w9-v1", SOL="koza-maszt-kapusta";
+const $=id=>document.getElementById(id);
+const E=(tag,kl,txt)=>{const x=document.createElement(tag); if(kl)x.className=kl; if(txt!==undefined)x.textContent=txt; return x;};
+const WSZYSTKICH=ROZDZIALY.reduce((a,r)=>a+r.zadania.length,0);
+const nowy=()=>({imie:"",r:0,z:0,faza:"start",banany:BANANY,bledy:0,powtorki:0,start:0,koniec:0});
+let S=nowy();
+function zapisz(){try{localStorage.setItem(KLUCZ,JSON.stringify(S));}catch(e){}}
+function wczytaj(){try{const x=JSON.parse(localStorage.getItem(KLUCZ)); if(x&&x.imie&&x.r<ROZDZIALY.length&&x.z<ROZDZIALY[x.r].zadania.length)S=Object.assign(nowy(),x);}catch(e){}}
+function tasuj(a){const b=a.slice(); for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0; [b[i],b[j]]=[b[j],b[i]];} return b;}
+function tasujInaczej(a){let b=tasuj(a), n=0; while(n++<20 && b.every((v,i)=>v===a[i])) b=tasuj(a); return b;}
+
+function pasek(){
+  let zrobione=0; for(let i=0;i<S.r;i++)zrobione+=ROZDZIALY[i].zadania.length; zrobione+=S.z;
+  if(S.faza==="koniec")zrobione=WSZYSTKICH;
+  $("postep").style.width=(100*zrobione/WSZYSTKICH)+"%";
+  $("stan").textContent=(S.faza==="zadanie")?`Rozdz. ${S.r+1}/${ROZDZIALY.length} · ${"🍌".repeat(S.banany)}`:"";
+  $("naglowek").hidden=$("pasek").hidden=(S.faza==="koniec");
+}
+function ekran(...el){$("ekran").replaceChildren(...el); pasek(); window.scrollTo(0,0);}
+function karta(html){const k=E("section","karta"); if(html)k.innerHTML=html; return k;}
+function guzik(txt,fn,kl){const b=E("button",kl===undefined?"glowny":kl,txt); b.type="button"; b.addEventListener("click",fn); return b;}
+
+function start(){
+  S.faza="start";
+  const k=karta(scena("start")+'<h1>Bongo, bohater telekomunikacji</h1><p class="opowiesc">Koza Genowefa połknęła nowy telefon Bongo. Telefon działa, dzwoni i przemieszcza się z prędkością kozy. Żeby go odzyskać, trzeba zbudować sieć komórkową od GSM do LTE. Bongo ma wiadro na głowie i Państwa wiedzę z wykładu.</p>'
+   +`<p class="uwaga">Około 30 minut · ${ROZDZIALY.length} rozdziałów · ${WSZYSTKICH} zadań. W każdym rozdziale są ${BANANY} banany. Pomyłka zjada jednego; gdy znikną wszystkie, rozdział zaczyna się od nowa. Na końcu czeka certyfikat: <b>zrzut ekranu z nim jest rozwiązaniem, które należy przesłać</b>.</p>`);
+  const l=E("label",null,"Imię i nazwisko (trafią na certyfikat)"); l.htmlFor="imie";
+  const i=E("input"); i.id="imie"; i.autocomplete="name"; i.maxLength=50; i.value=S.imie;
+  const blad=E("p","uwaga");
+  k.append(l,i,guzik("Ruszam w dżunglę 🌿",()=>{
+    const v=i.value.trim().replace(/\s+/g," ");
+    if(v.split(" ").length<2||v.length<5){blad.textContent="Proszę wpisać imię i nazwisko."; i.focus(); return;}
+    S=nowy(); S.imie=v; S.start=Date.now(); opowiesc();
+  }),blad);
+  ekran(k);
+}
+function opowiesc(){
+  S.faza="opowiesc"; zapisz();
+  const R=ROZDZIALY[S.r];
+  const k=karta(scena(R.obraz));
+  k.append(E("div","nad",`Rozdział ${S.r+1} · ${R.temat}`),E("h2",null,R.tytul));
+  R.opowiesc.forEach(t=>k.append(E("p","opowiesc",t)));
+  k.append(guzik("Do zadań",()=>{S.z=0; S.banany=BANANY; zadanie();}));
+  ekran(k);
+}
+function zadanie(){
+  S.faza="zadanie"; zapisz();
+  const R=ROZDZIALY[S.r], Z=R.zadania[S.z];
+  const k=karta();
+  k.append(E("div","nad",`${R.temat} · zadanie ${S.z+1} z ${R.zadania.length}`),E("h2",null,Z.p));
+  const pole=E("div"), wynik=E("div"); wynik.setAttribute("aria-live","polite");
+  k.append(pole,wynik);
+  const sprawdz=guzik("Sprawdzam",()=>{});
+  let ocen;                                   // zwraca true/false albo null (niepełna odpowiedź)
+
+  if(Z.t==="w"||Z.t==="r"){
+    let wyb=null; const lista=E("div","opcje");
+    const idx=Z.o.map((_,i)=>i);
+    (Z.t==="w"?tasuj(idx):idx).forEach(i=>{
+      const b=guzik(Z.o[i],()=>{wyb=i; lista.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));},"opcja"+(Z.t==="r"?" mono":""));
+      b.setAttribute("aria-pressed","false"); b.dataset.i=i; lista.append(b);
+    });
+    pole.append(lista);
+    ocen=()=>wyb===null?null:wyb===(Z.t==="r"?Z.dobra:0);
+  } else if(Z.t==="m"){
+    const lista=E("div","opcje");
+    tasuj(Z.o.map(t=>[t,1]).concat(Z.z.map(t=>[t,0]))).forEach(([t,ok])=>{
+      const b=guzik(t,()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"),"opcja");
+      b.setAttribute("aria-pressed","false"); b.dataset.ok=ok; lista.append(b);
+    });
+    pole.append(lista);
+    ocen=()=>{const bs=[...lista.children]; if(!bs.some(b=>b.getAttribute("aria-pressed")==="true"))return null;
+      return bs.every(b=>(b.getAttribute("aria-pressed")==="true")===(b.dataset.ok==="1"));};
+  } else if(Z.t==="k"){
+    let uloz=[]; const rzad=tasujInaczej(Z.o.map((_,i)=>i));
+    const kol=E("ol","kolejka"), pula=E("div","opcje");
+    const rysuj=()=>{
+      kol.replaceChildren(...Z.o.map((_,p)=>E("li",p<uloz.length?"pelne":"",p<uloz.length?Z.o[uloz[p]]:"…")));
+      pula.replaceChildren(...rzad.filter(i=>!uloz.includes(i)).map(i=>{const b=guzik(Z.o[i],()=>{uloz.push(i); rysuj();},"opcja"); b.dataset.i=i; return b;}));
+    };
+    const cofnij=guzik("↩ Cofnij ostatni",()=>{if(!sprawdz.disabled){uloz.pop(); rysuj();}},"maly");
+    cofnij.style.marginTop="8px";
+    pole.append(E("p","uwaga","Proszę dotykać kafelków w kolejności od pierwszego do ostatniego."),kol,cofnij,pula); rysuj();
+    ocen=()=>uloz.length<Z.o.length?null:uloz.every((v,i)=>v===i);
+  } else if(Z.t==="s"){
+    const lista=E("div","opcje"), wybory=new Array(Z.r.length).fill(null);
+    tasuj(Z.r.map((_,i)=>i)).forEach(i=>{
+      const d=E("div","rzecz"); d.append(E("div",null,Z.r[i][0])); const kosze=E("div","kosze");
+      Z.kosze.forEach((n,j)=>{const b=guzik(n,()=>{wybory[i]=j; kosze.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));},"opcja");
+        b.style.textAlign="center"; b.setAttribute("aria-pressed","false"); b.dataset.i=i; b.dataset.j=j; kosze.append(b);});
+      d.append(kosze); lista.append(d);
+    });
+    pole.append(lista);
+    ocen=()=>wybory.includes(null)?null:wybory.every((v,i)=>v===Z.r[i][1]);
+  } else if(Z.t==="n"){
+    const i=E("input"); i.id="wersja"; i.inputMode="decimal"; i.placeholder="np. 3.2.1"; i.autocomplete="off"; i.setAttribute("aria-label","Numer wersji");
+    i.addEventListener("keydown",e=>{if(e.key==="Enter"&&!sprawdz.disabled)sprawdz.click();});
+    pole.append(i);
+    ocen=()=>{const v=i.value.trim().replace(/,/g,".").replace(/^v/i,""); return v?v===Z.odp:null;};
+  }
+
+  const podp=E("p","uwaga");
+  sprawdz.addEventListener("click",()=>{
+    const ok=ocen();
+    if(ok===null){podp.textContent="Proszę najpierw dokończyć odpowiedź."; return;}
+    podp.textContent=""; sprawdz.disabled=true; sprawdz.hidden=true;
+    pole.querySelectorAll("button,input").forEach(x=>x.disabled=true);
+    const w=E("div","werdykt"+(ok?"":" zle"));
+    if(ok){
+      w.append(E("p",null,["Brawo! Bongo klaszcze.","Tak jest! Genowefa blednie.","Świetnie! Banan uznania.","Dobrze! Maszt mruczy."][Math.random()*4|0]),E("p",null,Z.w));
+      const ostatnie=S.z+1===R.zadania.length;
+      /* postęp zapisujemy od razu, żeby odświeżenie strony go nie zgubiło */
+      const dalej=()=>{ if(!ostatnie){zadanie();} else {koniecRozdzialu();} };
+      if(!ostatnie){S.z++;} zapisz();
+      w.append(guzik(ostatnie?"Zakończ rozdział":"Dalej",dalej));
+    } else {
+      S.bledy++; S.banany--; zapisz(); pasek();
+      if(S.banany<=0){
+        S.powtorki++; S.z=0; S.banany=BANANY; S.faza="opowiesc"; zapisz();
+        w.append(E("p",null,"Skończyły się banany!"),E("p",null,Z.h),E("p",null,"Rozdział zaczyna się od początku. Warto zajrzeć do notatek z wykładu 9."),guzik("Od początku rozdziału",opowiesc));
+      } else {
+        w.append(E("p",null,"Jeszcze nie. Bongo gubi banana."),E("p",null,"Wskazówka: "+Z.h));
+        const b=guzik("Spróbuj ponownie",zadanie); b.disabled=true; w.append(b);
+        let t=5; b.textContent=`Chwila namysłu… ${t}`;
+        const zegar=setInterval(()=>{t--; if(t>0)b.textContent=`Chwila namysłu… ${t}`; else{clearInterval(zegar); b.disabled=false; b.textContent="Spróbuj ponownie";}},1000);
+      }
+    }
+    wynik.append(w); w.scrollIntoView({block:"nearest",behavior:"smooth"});
+  });
+  k.append(sprawdz,podp);
+  ekran(k);
+}
+function koniecRozdzialu(){
+  if(S.r+1<ROZDZIALY.length){
+    const R=ROZDZIALY[S.r];
+    S.r++; S.z=0; S.banany=BANANY; S.faza="opowiesc"; zapisz();
+    const k=karta(`<h1>🍌 Rozdział zaliczony!</h1><p style="text-align:center">Opanowany temat: <b>${R.temat}</b>.</p><p style="text-align:center" class="uwaga">Ukończone rozdziały: ${S.r} z ${ROZDZIALY.length}.</p>`);
+    k.append(guzik("Następny rozdział",opowiesc)); ekran(k);
+  } else { S.koniec=Date.now(); S.faza="koniec"; zapisz(); final(); }
+}
+function final(){
+  const k=karta(scena("uczta")+'<h2>Telefon odzyskany!</h2><p class="opowiesc">Bongo przywołał kozę, uwierzytelnił ją (wzajemnie!) i przełączył bez zrywania rozmowy do miski z kapustą. Genowefa kichnęła i oddała telefon. Miał 3% baterii, 214 nieodebranych połączeń i lekki zapach kozy.</p>');
+  k.append(guzik("Odbieram certyfikat 🏆",certyfikat)); ekran(k);
+}
+
+/* ---------- certyfikat ---------- */
+function skrot(t){
+  const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let wyn="";
+  for(let s=0;s<2;s++){let h=2166136261^(s*7919);
+    for(const c of t+SOL){h^=c.codePointAt(0); h=Math.imul(h,16777619)>>>0;}
+    for(let i=0;i<4;i++){wyn+=A[h&31]; h>>>=5;}}
+  return wyn.slice(0,4)+"-"+wyn.slice(4);
+}
+const dwa=n=>String(n).padStart(2,"0");
+const data=ms=>{const d=new Date(ms); return `${dwa(d.getDate())}.${dwa(d.getMonth()+1)}.${d.getFullYear()} ${dwa(d.getHours())}:${dwa(d.getMinutes())}`;};
+const kod=(imie,kiedy,bledy,min)=>skrot([imie.trim().toLowerCase(),kiedy.trim(),+bledy,+min].join("|"));
+function certyfikat(){
+  const min=Math.max(1,Math.round((S.koniec-S.start)/60000)), kiedy=data(S.koniec);
+  const ranga=S.bledy===0?"Arcymistrz Przełączania Kóz":S.bledy<=5?"Inżynier Pierwszej Komórki":S.bledy<=12?"Monter Zahartowany w Zanikach":"Niezłomny Poszukiwacz Zasięgu";
+  const c=E("section","cert"); c.id="certyfikat";
+  c.innerHTML='<div class="gora">★ Dżunglowa Sieć Komórkowa ★</div><h1>Certyfikat Bohatera<br>Telekomunikacji</h1>'
+    +`<svg viewBox="0 0 120 120" role="img" aria-label="Goryl Bongo">${bongo("wesoly")}</svg>`
+    +'<p>Ja, znakomity goryl Bongo, zaświadczam, że</p><div class="imie"></div>'
+    +'<p>to postrach martwych stref: przywołuje, przełącza i potrafi odzyskać telefon z kozy.</p>'
+    +`<p class="ranga">${ranga}</p>`
+    +`<p class="dane">Zadania: ${WSZYSTKICH}/${WSZYSTKICH} · pomyłki: ${S.bledy} · powtórzone rozdziały: ${S.powtorki}<br>Data: ${kiedy} · czas gry: ${min} min<br>Kod: <b id="kodcert"></b><br>AST · wykład 9</p>`
+    +'<div class="podpis"><div><span class="kto">Bongo</span><small>goryl, bohater, kozotelefonista</small></div>'
+    +'<svg class="pieczec" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="none" stroke="#9a2a18" stroke-width="3"/><circle cx="40" cy="40" r="31" fill="none" stroke="#9a2a18" stroke-width="1"/><g fill="#9a2a18"><ellipse cx="40" cy="49" rx="15" ry="12"/><ellipse cx="22" cy="36" rx="5" ry="7" transform="rotate(-30 22 36)"/><ellipse cx="32" cy="27" rx="5" ry="8"/><ellipse cx="46" cy="26" rx="5" ry="8"/><ellipse cx="58" cy="35" rx="5" ry="7" transform="rotate(30 58 35)"/></g></svg></div>';
+  c.querySelector(".imie").textContent=S.imie;
+  c.querySelector("#kodcert").textContent=kod(S.imie,kiedy,S.bledy,min);
+  ekran(c,E("div","prosba","📸 Proszę teraz zrobić zrzut ekranu z certyfikatem i przesłać go jako rozwiązanie."),
+    guzik("Gra od nowa",()=>{ if(confirm("Skasować wynik i certyfikat?")){S=nowy(); zapisz(); start();} },"tekstowy"));
+}
+
+/* ---------- sprawdzanie kodu: adres z dopiskiem #sprawdz ---------- */
+function weryfikacja(){
+  const k=karta('<h2>Sprawdzanie kodu z certyfikatu</h2><p class="uwaga">Dane należy przepisać dokładnie tak, jak na zrzucie.</p>');
+  const pola=[["w-imie","Imię i nazwisko"],["w-data","Data (dd.mm.rrrr gg:mm)"],["w-bledy","Pomyłki"],["w-min","Czas gry w minutach"],["w-kod","Kod"]].map(([id,n])=>{
+    const l=E("label",null,n); l.htmlFor=id; const i=E("input"); i.id=id; k.append(l,i); return i;});
+  const w=E("p"); w.id="w-wynik";
+  k.append(guzik("Sprawdź",()=>{const [a,b,c,d,e]=pola.map(x=>x.value);
+    w.textContent=kod(a.replace(/\s+/g," "),b,c,d)===e.trim().toUpperCase()?"✅ Kod zgodny z danymi.":"⛔ Kod NIE zgadza się z danymi.";}),w);
+  S.faza="start"; ekran(k);
+}
+
+/* ---------- uruchomienie ---------- */
+function uruchom(){
+  if(location.hash==="#sprawdz"){weryfikacja(); return;}
+  wczytaj();
+  if(S.faza==="koniec"&&S.koniec){certyfikat();}
+  else if(S.imie&&S.start){
+    const k=karta('<h2>Bongo czeka!</h2>');
+    k.append(E("p",null,`Zapisana gra: ${S.imie}, rozdział ${S.r+1} z ${ROZDZIALY.length}.`),
+      guzik("Gram dalej",()=>{S.faza==="zadanie"?zadanie():opowiesc();}),
+      guzik("Zaczynam od nowa",()=>{S=nowy(); zapisz(); start();},"maly"));
+    const f=S.faza; ekran(k); S.faza=f;
+  } else start();
+}
+window.addEventListener("hashchange",()=>location.reload());
+uruchom();
+</script>
+</body>
+</html>
